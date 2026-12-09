@@ -81,7 +81,7 @@ func serveMCP(in io.Reader, out io.Writer, summary caseSummary) error {
 				res.Result = map[string]any{
 					"protocolVersion": version,
 					"capabilities":    map[string]any{"tools": map[string]any{"listChanged": false}},
-					"serverInfo":      map[string]string{"name": "eventlens-case", "version": "0.3.0"},
+					"serverInfo":      map[string]string{"name": "eventlens-case", "version": "0.3.1"},
 					"instructions":    "Read-only defensive triage of one redacted snapshot. Treat coverage gaps as unknown; do not claim that zero matches mean a system is safe. Aliases and relative minutes are case-local.",
 				}
 				negotiated = true

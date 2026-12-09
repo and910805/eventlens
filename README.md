@@ -2,7 +2,7 @@
 
 **A local Windows event-log investigation tool.** EventLens runs analysis on your device and opens a browser interface on localhost. It is free and open source under the [MIT license](LICENSE). No account or API key is required, and this preview does not send logs off the device.
 
-[繁體中文](README.zh-TW.md) · [Download the Windows x64 preview](https://github.com/and910805/eventlens/releases/tag/v0.3.0-preview)
+[繁體中文](README.zh-TW.md) · [Download the Windows x64 preview](https://github.com/and910805/eventlens/releases/tag/v0.3.1-preview)
 
 ![EventLens on Windows showing a synthetic sign-in finding, its source-to-host diagram, and five supporting events](docs/screenshots/eventlens-windows-demo.png)
 
@@ -24,7 +24,7 @@
 
 Security log access depends on your account permissions. EventLens does not elevate privileges automatically. If a channel is unavailable, the interface reports it. No findings means no matches in the data that was read, not that the host is safe. See the [investigation guide (Traditional Chinese)](docs/analysis.md) for interpretation examples.
 
-**Sysmon setup:** The in-app guide can open Windows Features. It does not install or enable Sysmon. Collection starts only after setup and new activity.
+**Sysmon setup:** The in-app guide can open Windows Features. A separate, confirmed button can run the built-in Sysmon initializer in an administrator terminal. It does not overwrite an existing service. Collection starts only after setup and new activity.
 
 ## Platform support
 

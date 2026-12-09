@@ -377,7 +377,7 @@ func main() {
 	}
 	prefix := "/" + hex.EncodeToString(token) + "/"
 	addr := l.Addr().String()
-	var active, closing atomic.Bool
+	var active, closing, sysmonStarting atomic.Bool
 	var latestCase atomic.Pointer[caseSummary]
 	var server *http.Server
 	shutdownDone := make(chan struct{})
@@ -399,9 +399,22 @@ func main() {
 			json.NewEncoder(w).Encode(result)
 			return
 		}
-		if (path == "api/scan" || path == "api/close" || path == "api/export" || path == "api/sysmon-settings") && r.Method == "POST" {
+		if (path == "api/scan" || path == "api/close" || path == "api/export" || path == "api/sysmon-settings" || path == "api/sysmon-initialize") && r.Method == "POST" {
 			if r.Header.Get("Origin") != "http://"+addr {
 				http.Error(w, "Origin rejected", 403)
+				return
+			}
+			if path == "api/sysmon-initialize" {
+				if !sysmonStarting.CompareAndSwap(false, true) {
+					http.Error(w, "已開啟一次初始化終端機；請先看終端機結果。", http.StatusConflict)
+					return
+				}
+				if err := startSysmonInitialization(); err != nil {
+					sysmonStarting.Store(false)
+					http.Error(w, err.Error(), http.StatusConflict)
+					return
+				}
+				w.WriteHeader(http.StatusNoContent)
 				return
 			}
 			if path == "api/sysmon-settings" {

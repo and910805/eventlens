@@ -76,6 +76,13 @@ by("export").onclick=async()=>{
 };
 by("sysmon-guide").onclick=()=>{by("sysmon-status").textContent="";by("sysmon-dialog").showModal()};
 by("sysmon-cancel").onclick=()=>by("sysmon-dialog").close();
+by("sysmon-init").onclick=async()=>{
+ const status=by("sysmon-status"),button=by("sysmon-init");
+ if(!window.confirm("這會嘗試初始化內建 Sysmon，開始記錄之後的活動。若 Windows 要求管理員確認，請在該視窗自行決定。要繼續嗎？"))return;
+ button.disabled=true;
+ try{const res=await fetch("api/sysmon-initialize",{method:"POST"});if(!res.ok){status.textContent=(await res.text()).trim();return}status.textContent="終端機已啟動。請確認它顯示安裝結果；這裡還沒有驗證 Sysmon 服務已啟用。"}
+ catch{status.textContent="無法開啟初始化終端機，請確認工具仍在執行。"}finally{button.disabled=false}
+};
 by("sysmon-open").onclick=async()=>{
  const status=by("sysmon-status"),button=by("sysmon-open");button.disabled=true;
  try{const res=await fetch("api/sysmon-settings",{method:"POST"});if(!res.ok)throw Error("Open failed");status.textContent="已請 Windows 開啟設定。回到 EventLens 前請先完成啟用與初始化。"}
