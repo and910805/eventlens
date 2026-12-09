@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EventLens 日誌鑑識</title><link rel="stylesheet" href="ui.css"><script src="ui.js" defer></script></head><body>
+<header><div class="brand"><span class="mark">◎</span><div><strong>EventLens</strong><small>日誌鑑識工作台</small></div></div><button id="close" class="quiet">結束工具</button></header>
+<main>
+<section class="intro"><div><div class="eyebrow">Windows 日誌分析</div><h1>從告警找到證據。</h1><p>把登入、共享紀錄和主機線索放到同一張調查桌上。</p></div><span class="tag" id="mode">● 地端執行</span></section>
+<section class="controls" aria-label="分析設定"><label><span>分析時間</span><select id="range"><option value="1">最近 1 小時</option><option value="6">最近 6 小時</option><option value="24">最近 24 小時</option><option value="72">最近 3 天</option></select></label><label class="check"><input id="forwarded" type="checkbox">含本機已接收的轉送事件</label><div class="buttons"><button id="demo" class="quiet">看示範資料</button><button id="scan" class="primary">開始分析 ↗</button></div></section>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<div class="stats"><div><span>可疑組合</span><strong id="count">—</strong></div><div><span>本次讀取事件</span><strong id="total">—</strong></div><div><span>事件主機</span><strong id="hosts">—</strong></div></div>
+<div class="board"><section class="panel"><h2>可疑組合</h2><p class="hint">選一組看它為什麼被挑出來。</p><div id="findings"></div></section><section class="panel"><h2>證據與來源關係</h2><div id="evidence"></div></section></div>
+<section class="panel records"><h2>事件總覽</h2><div class="table"><table><thead><tr><th>時間 UTC</th><th>主機</th><th>Event ID</th><th>來源</th><th>帳號</th><th>紀錄編號</th></tr></thead><tbody id="records"></tbody></table></div></section>
+<footer>免費開源 · 這個預覽不呼叫外部 AI 或上傳事件資料。</footer>
+</main></body></html>
