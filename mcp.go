@@ -122,6 +122,7 @@ func mcpTools() map[string]any {
 	evidence["required"] = []string{"id"}
 	return map[string]any{"tools": []map[string]any{
 		def("get_case_summary", "Read event counts, collection coverage, and limitations, including when no finding matched.", props(map[string]any{})),
+		def("get_case_topology", "Read observed topology edges from the redacted case. Not a network map or proof of compromise.", props(map[string]any{})),
 		def("list_findings", "List the exported findings in newest-first order, with case-local IDs.", props(map[string]any{})),
 		def("get_finding_evidence", "Read event IDs, relative minutes, and case-local aliases for one finding.", evidence),
 	}}
@@ -156,6 +157,16 @@ func mcpCall(params json.RawMessage, summary caseSummary) (any, *rpcError) {
 			"sampleAuthEventsWithoutSource": summary.SampleAuthEventsWithoutSource,
 			"normalizedEventCounts":         summary.EventCounts,
 			"limitations":                   "Normalized Event ID counts cover this scan, not all Windows telemetry. Sample counts and missing-source counts use at most the newest 1000 normalized rows. Zero findings are not evidence of safety. No raw logs, exact timestamps, hostnames, source addresses or accounts are included.",
+		}
+	case "get_case_topology":
+		if err := decodeStrict(bytes.NewReader(args), &struct{}{}); err != nil {
+			return bad("This tool does not take arguments")
+		}
+		const limitations = "These are links observed in available event records, not a complete network map or proof of a successful login, file transfer, or compromise. Auth and share links point to the observing host. Network links connect logged source and destination addresses. Aliases are case-local."
+		if summary.Topology == nil {
+			value = map[string]any{"available": false, "edges": []caseEdge{}, "limitations": "This case predates topology export. " + limitations}
+		} else {
+			value = map[string]any{"available": true, "observedEdges": summary.Topology.ObservedEdges, "edges": summary.Topology.Edges, "limitations": limitations}
 		}
 	case "list_findings":
 		if err := decodeStrict(bytes.NewReader(args), &struct{}{}); err != nil {

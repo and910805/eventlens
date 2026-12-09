@@ -13,6 +13,7 @@ import (
 
 const caseFormat = "eventlens-redacted/v1"
 const maxCaseBytes = 512 * 1024
+const maxCaseTopologyEdges = 100
 
 type caseSummary struct {
 	Format                        string         `json:"format"`
@@ -26,6 +27,20 @@ type caseSummary struct {
 	SampleCounts                  []caseCount    `json:"sampleEventCounts"`
 	Channels                      []caseCoverage `json:"channels"`
 	Findings                      []caseFinding  `json:"findings"`
+	Topology                      *caseTopology  `json:"topology,omitempty"`
+}
+
+type caseTopology struct {
+	ObservedEdges int        `json:"observedEdges"`
+	Edges         []caseEdge `json:"edges"`
+}
+
+type caseEdge struct {
+	Kind        string `json:"kind"`
+	FromAddress string `json:"fromAddress"`
+	ToAddress   string `json:"toAddress,omitempty"`
+	ToHost      string `json:"toHost,omitempty"`
+	Count       int    `json:"count"`
 }
 
 type caseCount struct {
@@ -160,6 +175,27 @@ func exportCase(r Report) caseSummary {
 			out.Findings = append(out.Findings, row)
 		}
 	}
+	// Topology and findings reuse case-local aliases. Never copy Recent events or their fields.
+	out.Topology = &caseTopology{ObservedEdges: r.TopologyTotal, Edges: []caseEdge{}}
+	for _, e := range r.Topology {
+		if len(out.Topology.Edges) == maxCaseTopologyEdges {
+			break
+		}
+		if e.From == "" || e.To == "" || e.Count < 1 {
+			continue
+		}
+		link := caseEdge{Kind: e.Kind, Count: e.Count}
+		switch e.Kind {
+		case "auth", "share":
+			link.ToHost = alias(host, "host", e.To)
+		case "network":
+			link.ToAddress = alias(src, "source", e.To)
+		default:
+			continue
+		}
+		link.FromAddress = alias(src, "source", e.From)
+		out.Topology.Edges = append(out.Topology.Edges, link)
+	}
 	return out
 }
 
@@ -253,5 +289,42 @@ func (c caseSummary) valid() bool {
 			}
 		}
 	}
-	return true
+	if c.Topology == nil { // Cases created before topology was added remain readable.
+		return true
+	}
+	topo := c.Topology
+	if topo.ObservedEdges < len(topo.Edges) || topo.ObservedEdges > c.EventsAnalyzed ||
+		len(topo.Edges) > maxCaseTopologyEdges {
+		return false
+	}
+	total := 0
+	seen := make(map[[3]string]bool)
+	for _, e := range topo.Edges {
+		if e.Count < 1 || e.Count > c.EventsAnalyzed || e.FromAddress == "" || !validAlias(e.FromAddress, "source") {
+			return false
+		}
+		target := ""
+		switch e.Kind {
+		case "auth", "share":
+			if e.ToHost == "" || !validAlias(e.ToHost, "host") || e.ToAddress != "" {
+				return false
+			}
+			target = e.ToHost
+		case "network":
+			if e.ToAddress == "" || !validAlias(e.ToAddress, "source") || e.ToHost != "" {
+				return false
+			}
+			target = e.ToAddress
+		default:
+			return false
+		}
+		key := [3]string{e.Kind, e.FromAddress, target}
+		if seen[key] {
+			return false
+		}
+		seen[key] = true
+		total += e.Count
+	}
+	// Edges beyond the display cap represent at least one event each.
+	return total+topo.ObservedEdges-len(topo.Edges) <= c.EventsAnalyzed
 }
