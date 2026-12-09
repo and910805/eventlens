@@ -73,5 +73,12 @@ by("export").onclick=async()=>{
  }catch{by("export-status").textContent="無法下載摘要；請重跑分析或載入示範後重試。";}
  finally{exporting=false;by("export").disabled=!caseReady;}
 };
+by("sysmon-guide").onclick=()=>{by("sysmon-status").textContent="";by("sysmon-dialog").showModal()};
+by("sysmon-cancel").onclick=()=>by("sysmon-dialog").close();
+by("sysmon-open").onclick=async()=>{
+ const status=by("sysmon-status"),button=by("sysmon-open");button.disabled=true;
+ try{const res=await fetch("api/sysmon-settings",{method:"POST"});if(!res.ok)throw Error("Open failed");status.textContent="已請 Windows 開啟設定。回到 EventLens 前請先完成啟用與初始化。"}
+ catch{status.textContent="未能開啟。可在開始功能表搜尋「開啟或關閉 Windows 功能」。"}finally{button.disabled=false}
+};
 by("close").onclick=async()=>{try{await fetch("api/close",{method:"POST"})}catch{}document.querySelector("main").textContent="EventLens 已結束。可以關閉這個分頁。"};
 load("demo");

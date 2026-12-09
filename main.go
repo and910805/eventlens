@@ -392,9 +392,24 @@ func main() {
 			json.NewEncoder(w).Encode(result)
 			return
 		}
-		if (path == "api/scan" || path == "api/close" || path == "api/export") && r.Method == "POST" {
+		if (path == "api/scan" || path == "api/close" || path == "api/export" || path == "api/sysmon-settings") && r.Method == "POST" {
 			if r.Header.Get("Origin") != "http://"+addr {
 				http.Error(w, "Origin rejected", 403)
+				return
+			}
+			if path == "api/sysmon-settings" {
+				if runtime.GOOS != "windows" {
+					http.Error(w, "Windows only", http.StatusNotImplemented)
+					return
+				}
+				// Only opens the Windows feature manager. No installer, elevation, or setting change is run.
+				cmd := exec.Command(winExe("OptionalFeatures.exe"))
+				if err := cmd.Start(); err != nil {
+					http.Error(w, "Could not open Windows Features", http.StatusServiceUnavailable)
+					return
+				}
+				go func() { _ = cmd.Wait() }()
+				w.WriteHeader(http.StatusNoContent)
 				return
 			}
 			if path == "api/export" {
