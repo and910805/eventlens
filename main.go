@@ -23,13 +23,14 @@ import (
 	"unicode/utf16"
 )
 
-//go:embed ui.html ui.css ui.js
+//go:embed ui.html ui.css ui.js topology.js
 var ui embed.FS
 
 type Event struct {
 	At                                           time.Time
 	Host, Channel, Record, Source, Account, Kind string
 	Code                                         int
+	Destination                                  string
 }
 type Finding struct {
 	Title, Reason, Caution string
@@ -47,6 +48,8 @@ type Report struct {
 	Scanned, FindingTotal, Hosts int
 	EventCounts                  map[string]int
 	Coverage                     []ChannelCoverage
+	Topology                     []TopologyEdge
+	TopologyTotal                int
 }
 
 const maxRecords = 12000
@@ -168,6 +171,7 @@ func parseWindows(raw []byte, rawCount *int) ([]Event, error) {
 		}
 		kind := ""
 		ip := data["IpAddress"]
+		destination := ""
 		account := data["TargetUserName"]
 		if dom := blank(data["TargetDomainName"]); dom != "" && blank(account) != "" {
 			account = dom + "\\" + account
@@ -187,10 +191,11 @@ func parseWindows(raw []byte, rawCount *int) ([]Event, error) {
 		case strings.HasPrefix(x.Channel, "Microsoft-Windows-Sysmon") && x.Provider.Name == "Microsoft-Windows-Sysmon" && x.ID == 3:
 			kind = "network"
 			ip = data["SourceIp"]
+			destination = sourceIP(data["DestinationIp"])
 			account = data["User"]
 		}
 		if kind != "" {
-			out = append(out, Event{ts, x.Host, x.Channel, x.Record, sourceIP(ip), blank(account), kind, x.ID})
+			out = append(out, Event{ts, x.Host, x.Channel, x.Record, sourceIP(ip), blank(account), kind, x.ID, destination})
 		}
 	}
 }
@@ -301,6 +306,7 @@ func collect(ctx context.Context, hours int, forwarded bool) Report {
 }
 func summarize(report *Report) {
 	report.Scanned = len(report.Events)
+	report.Topology, report.TopologyTotal = observedTopology(report.Events)
 	hosts := make(map[string]struct{})
 	report.EventCounts = make(map[string]int)
 	for _, e := range report.Events {
@@ -320,15 +326,15 @@ func demo() Report {
 	t := time.Date(2026, 1, 12, 0, 0, 0, 0, time.UTC)
 	ev := []Event{}
 	for i := 0; i < 5; i++ {
-		e := Event{t.Add(time.Duration(i) * time.Minute), "WS-DEMO-02", "Security", fmt.Sprint(1031 + i), "192.0.2.52", "demo.operator", "failure", 4625}
+		e := Event{t.Add(time.Duration(i) * time.Minute), "WS-DEMO-02", "Security", fmt.Sprint(1031 + i), "192.0.2.52", "demo.operator", "failure", 4625, ""}
 		if i == 4 {
 			e.Kind = "success"
 			e.Code = 4624
 		}
 		ev = append(ev, e)
 	}
-	ev = append(ev, Event{t.Add(6 * time.Minute), "FS-DEMO-01", "Security", "871", "192.0.2.52", "demo.worker", "share", 5145},
-		Event{t.Add(13 * time.Minute), "FS-DEMO-01", "Security", "880", "", "", "auditclear", 1102})
+	ev = append(ev, Event{t.Add(6 * time.Minute), "FS-DEMO-01", "Security", "871", "192.0.2.52", "demo.worker", "share", 5145, ""},
+		Event{t.Add(13 * time.Minute), "FS-DEMO-01", "Security", "880", "", "", "auditclear", 1102, ""})
 	r := Report{Mode: "demo", System: runtime.GOOS, Events: ev, Notes: []string{"這是合成示例，不是這台電腦的日誌。"}}
 	summarize(&r)
 	return r
@@ -455,7 +461,7 @@ func main() {
 			http.Error(w, "Method not allowed", 405)
 			return
 		}
-		m := map[string]string{"": "text/html; charset=utf-8", "ui.css": "text/css; charset=utf-8", "ui.js": "text/javascript; charset=utf-8"}
+		m := map[string]string{"": "text/html; charset=utf-8", "ui.css": "text/css; charset=utf-8", "ui.js": "text/javascript; charset=utf-8", "topology.js": "text/javascript; charset=utf-8"}
 		typ, ok := m[path]
 		if !ok {
 			http.NotFound(w, r)

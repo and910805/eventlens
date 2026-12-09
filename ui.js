@@ -29,6 +29,7 @@ function render(r){
  r.Findings.forEach((row,i)=>{const b=mk("button",row.Title,"finding");b.type="button";b.append(mk("small",row.Events.length+" 筆對照紀錄"));b.setAttribute("aria-pressed",String(i===0));b.onclick=()=>{for(const n of f.querySelectorAll("button"))n.setAttribute("aria-pressed","false");b.setAttribute("aria-pressed","true");evidence(row)};f.append(b)});
  evidence(r.Findings[0]);
  renderEventOverview(r);
+ showTopology(r);
 }
 function renderEventOverview(r){
  const select=by("kind-filter");
