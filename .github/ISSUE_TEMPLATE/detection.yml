@@ -1,0 +1,11 @@
+name: 回報誤報或漏報
+description: 回報 EventLens 的事件關聯與判讀問題
+title: "[偵測] "
+body:
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 去識別的事件摘要
+      description: 請列版本、事件通道、Event ID、相對時間、預期判讀，以及工具顯示的結果。使用匿名代號或合成資料。
+    validations:
+      required: true

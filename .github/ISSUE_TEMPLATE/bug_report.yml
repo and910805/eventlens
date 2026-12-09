@@ -1,0 +1,18 @@
+name: 回報 Bug
+description: 啟動、畫面、採集失敗或其他功能問題
+title: "[Bug] "
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: EventLens 與作業系統版本
+      placeholder: v0.1.0-preview / Windows 11 x64
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 重現步驟與結果
+      description: 請說明是否能用合成示例重現、預期結果與實際結果。不要上傳原始日誌或敏感資訊。
+    validations:
+      required: true

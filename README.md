@@ -16,3 +16,9 @@ macOS 與 Linux 原生採集、跨系統部署、正式的多主機採集管理�
 ## 開發與建置
 
 安裝 Go 1.25 或後續支援版本，執行 `go test ./...`，再執行 `go build -trimpath -ldflags="-H=windowsgui" -o EventLens.exe .`。Linux/macOS 本機預覽可用 `go build .`，不加 Windows 專用連結參數。[預覽限制](BUILD-REVIEW.md)
+
+## 下載與一起改
+
+- [下載 Windows x64 預覽版](https://github.com/and910805/eventlens/releases/tag/v0.1.0-preview)：解開 ZIP 後雙擊 EventLens.exe。Release 裡也有 ZIP 的 SHA-256 可核對。
+- [判讀指南與開發順序](docs/analysis.md)：用哪些事件做判斷、哪些情況不能下結論。
+- [回報問題](https://github.com/and910805/eventlens/issues/new/choose) 或依 [貢獻指南](CONTRIBUTING.md) 送 Pull Request。不收集原始日誌，也不設付費功能。
