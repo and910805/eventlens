@@ -2,7 +2,7 @@
 
 **A local Windows event-log investigation tool.** EventLens runs analysis on your device and opens a browser interface on localhost. It is free and open source under the [MIT license](LICENSE). No account or API key is required, and this preview does not send logs off the device.
 
-[繁體中文](README.zh-TW.md) · [Download the Windows x64 preview](https://github.com/and910805/eventlens/releases/tag/v0.1.0-preview)
+[繁體中文](README.zh-TW.md) · [Download the Windows x64 preview](https://github.com/and910805/eventlens/releases/tag/v0.2.0-preview)
 
 ![EventLens on Windows showing a synthetic sign-in finding, its source-to-host diagram, and five supporting events](docs/screenshots/eventlens-windows-demo.png)
 

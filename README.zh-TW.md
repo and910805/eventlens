@@ -25,7 +25,7 @@ macOS 與 Linux 原生採集、跨系統部署、正式的多主機採集管理�
 
 ## 下載與一起改
 
-- [下載 Windows x64 預覽版](https://github.com/and910805/eventlens/releases/tag/v0.1.0-preview)：解開 ZIP 後雙擊 EventLens.exe。Release 裡也有 ZIP 的 SHA-256 可核對。
+- [下載 Windows x64 預覽版](https://github.com/and910805/eventlens/releases/tag/v0.2.0-preview)：解開 ZIP 後雙擊 EventLens.exe。Release 裡也有 ZIP 的 SHA-256 可核對。
 - [判讀指南與開發順序](docs/analysis.md)：用哪些事件做判斷、哪些情況不能下結論。
 - [回報問題](https://github.com/and910805/eventlens/issues/new/choose) 或依 [貢獻指南](CONTRIBUTING.md) 送 Pull Request。不收集原始日誌，也不設付費功能。
 

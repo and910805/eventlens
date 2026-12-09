@@ -6,7 +6,7 @@ EventLens does not need AI to scan or apply detection rules. If you want help in
 
 1. In EventLens, run a scan or load the synthetic demo. Click **下載 AI 摘要** (Download AI summary). This creates `eventlens-redacted-case.json` locally and does not send it anywhere.
 2. Review the JSON. It includes aggregate counts, channel coverage and rule findings. Evidence uses case-local aliases, event IDs and relative minutes. It does not include raw messages, real hostnames, real source addresses, real account names, record numbers or exact timestamps. Aliases, relative timing and counts can still be sensitive.
-3. Build the **console** executable from the repository root with Go 1.25 or later:
+3. The Windows preview ZIP includes **EventLensMCP.exe**. If you prefer to build the console executable yourself, run this from the repository root with Go 1.25 or later:
 
    ```powershell
    go build -trimpath -o EventLensMCP.exe .
@@ -45,5 +45,5 @@ Protocol references: [MCP stdio transport](https://modelcontextprotocol.io/speci
 
 1. 跑完分析或開啟合成範例，按 **下載 AI 摘要**。檔案只會下載到本機，不會自動傳送。
 2. 先檢視摘要，再決定要不要交給支援本機 stdio MCP 的 AI 客戶端。摘要保留事件種類、通道涵蓋率、事件關聯代號和相對時間，不帶原始日誌、真正的主機名／IP／帳號、事件記錄編號或精確時間。即使去識別，內容仍可能敏感。
-3. 照上面的方式建置 `EventLensMCP.exe`，以一般權限在客戶端設定 `--mcp` 和這一份 JSON 的絕對路徑。要改分析別的檔案，調整路徑後重啟 MCP。雲端客戶端可能會把摘要交給模型，先確認你允許使用的資料和帳號；本版本不內建雲端模型 API 呼叫。
+3. 使用 Windows 預覽版 ZIP 附的 `EventLensMCP.exe`，或照上面的方式自行建置，以一般權限在客戶端設定 `--mcp` 和這一份 JSON 的絕對路徑。要改分析別的檔案，調整路徑後重啟 MCP。雲端客戶端可能會把摘要交給模型，先確認你允許使用的資料和帳號；本版本不內建雲端模型 API 呼叫。
 4. 可以問：「幫我把證據、推測和還要驗證的資料分開。也告訴我這次哪些通道沒讀到，不要把沒命中判成沒有異常。」
