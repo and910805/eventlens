@@ -43,3 +43,5 @@ On macOS or Linux, `go build .` builds a UI preview without native log collectio
 - [Report a bug or an incorrect detection](https://github.com/and910805/eventlens/issues/new/choose). Include the EventLens version, OS, and steps to reproduce. Use synthetic examples or redact the data before posting. Do not upload raw event logs, credentials, or organization details.
 - Fork the repository and open a pull request for fixes, docs, or translations. See the [contribution guide (Traditional Chinese)](CONTRIBUTING.md).
 - Report vulnerabilities in EventLens itself through [private vulnerability reporting](https://github.com/and910805/eventlens/security/advisories/new).
+
+See [Optional AI review with EventLens MCP](docs/ai-review.md) for the separate read-only MCP source preview; it is not included in the v0.1.0-preview release.

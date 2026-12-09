@@ -347,6 +347,13 @@ func openBrowser(url string) {
 	go c.Run()
 }
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "--mcp" {
+		if err := runMCP(os.Args[2:], os.Stdin, os.Stdout, os.Stderr); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) == 2 && os.Args[1] == "--self-test" {
 		if len(demo().Findings) != 2 {
 			os.Exit(1)
@@ -365,6 +372,7 @@ func main() {
 	prefix := "/" + hex.EncodeToString(token) + "/"
 	addr := l.Addr().String()
 	var active, closing atomic.Bool
+	var latestCase atomic.Pointer[caseSummary]
 	var server *http.Server
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host != addr || !strings.HasPrefix(r.URL.Path, prefix) {
@@ -378,12 +386,26 @@ func main() {
 		path := strings.TrimPrefix(r.URL.Path, prefix)
 		if path == "api/demo" && r.Method == "GET" {
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(demo())
+			result := demo()
+			summary := exportCase(result)
+			latestCase.Store(&summary)
+			json.NewEncoder(w).Encode(result)
 			return
 		}
-		if (path == "api/scan" || path == "api/close") && r.Method == "POST" {
+		if (path == "api/scan" || path == "api/close" || path == "api/export") && r.Method == "POST" {
 			if r.Header.Get("Origin") != "http://"+addr {
 				http.Error(w, "Origin rejected", 403)
+				return
+			}
+			if path == "api/export" {
+				summary := latestCase.Load()
+				if summary == nil || !summary.valid() || active.Load() {
+					http.Error(w, "Run a completed scan or load the demonstration first", http.StatusConflict)
+					return
+				}
+				w.Header().Set("Content-Type", "application/json")
+				w.Header().Set("Content-Disposition", "attachment; filename=eventlens-redacted-case.json")
+				json.NewEncoder(w).Encode(summary)
 				return
 			}
 			if path == "api/close" {
@@ -408,6 +430,8 @@ func main() {
 			ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 			defer cancel()
 			result := collect(ctx, input.Hours, input.Forwarded)
+			summary := exportCase(result)
+			latestCase.Store(&summary)
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(result)
 			return

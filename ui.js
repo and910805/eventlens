@@ -50,13 +50,28 @@ function renderEventOverview(r){
  select.onchange=filter;
  filter();
 }
+let caseReady=false;
+let exporting=false;
 async function load(mode){
- const buttons=[by("scan"),by("demo")];buttons.forEach(b=>b.disabled=true);by("status").textContent="正在地端讀取與分析…";
+ const buttons=[by("scan"),by("demo")];buttons.forEach(b=>b.disabled=true);
+ caseReady=false;by("export").disabled=true;by("export-status").textContent="";by("status").textContent="正在地端讀取與分析…";
  try{const body=JSON.stringify({hours:Number(by("range").value),forwarded:by("forwarded").checked});
   const res=await fetch(mode==="demo"?"api/demo":"api/scan",mode==="demo"?{}:{method:"POST",headers:{"Content-Type":"application/json"},body});
-  if(!res.ok)throw Error("無法完成，請重試。");render(await res.json());
- }catch{by("status").textContent="未能完成本次分析；請確認工具仍開啟，再重試。"}finally{buttons.forEach(b=>b.disabled=false)}
+  if(!res.ok)throw Error("無法完成，請重試。");render(await res.json());caseReady=true;
+ }catch{by("status").textContent="未能完成本次分析；請確認工具仍開啟，再重試。"}finally{buttons.forEach(b=>b.disabled=false);by("export").disabled=!caseReady||exporting}
 }
 by("scan").onclick=()=>load("scan");by("demo").onclick=()=>load("demo");
+by("export").onclick=async()=>{
+ if(!caseReady||exporting)return;
+ exporting=true;by("export").disabled=true;
+ try{
+  const res=await fetch("api/export",{method:"POST"});
+  if(!res.ok)throw Error("Export failed");
+  const url=URL.createObjectURL(await res.blob());
+  const link=document.createElement("a");link.href=url;link.download="eventlens-redacted-case.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  by("export-status").textContent="摘要已下載到本機，未傳送給任何 AI。";
+ }catch{by("export-status").textContent="無法下載摘要；請重跑分析或載入示範後重試。";}
+ finally{exporting=false;by("export").disabled=!caseReady;}
+};
 by("close").onclick=async()=>{try{await fetch("api/close",{method:"POST"})}catch{}document.querySelector("main").textContent="EventLens 已結束。可以關閉這個分頁。"};
 load("demo");
