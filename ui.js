@@ -14,10 +14,18 @@ function evidence(f){
 function render(r){
  by("status").textContent=(r.Notes||[]).join("　");
  by("mode").textContent=r.Mode==="demo"?"● 合成示範":"● 地端分析";
- by("total").textContent=r.Scanned;by("count").textContent=r.Findings.length;
- by("hosts").textContent=new Set(r.Events.map(e=>e.Host).filter(Boolean)).size;
+ const channels=r.Coverage||[];
+ const security=channels.find(c=>c.Channel==="Security");
+ const limited=r.Mode==="local"&&(!security||security.State!=="read");
+ const list=by("coverage");list.hidden=channels.length===0;
+ list.replaceChildren(...channels.map(c=>mk("li",c.Channel+"："+(c.State==="unread"?"未能讀取":c.State==="partial"?"部分結果（"+c.Count+" 筆）":c.Count?"已讀（"+c.Count+" 筆符合條件）":"已讀，沒有符合條件的事件"))));
+ by("total").textContent=r.Scanned;
+ by("count").textContent=limited&&!r.FindingTotal?"資料不足":r.FindingTotal;
+ by("hosts").textContent=r.Hosts;
  const f=by("findings");f.replaceChildren();
- if(r.Findings.length===0)f.append(mk("p","沒有命中目前的規則；這不是沒有異常的證明。"));
+ if(limited)f.append(mk("p","本機 Security 資料不完整，不能據此判定有無異常登入或清除安全性日誌。若有讀到轉送事件，仍會列出其中的命中。"));
+ if(r.Findings.length===0&&!limited)f.append(mk("p","已讀取的資料沒有命中目前規則；這不是沒有異常的證明。"));
+ if(r.FindingTotal>r.Findings.length)f.append(mk("p","共 "+r.FindingTotal+" 組，只顯示最近 "+r.Findings.length+" 組。"));
  r.Findings.forEach((row,i)=>{const b=mk("button",row.Title,"finding");b.type="button";b.append(mk("small",row.Events.length+" 筆對照紀錄"));b.setAttribute("aria-pressed",String(i===0));b.onclick=()=>{for(const n of f.querySelectorAll("button"))n.setAttribute("aria-pressed","false");b.setAttribute("aria-pressed","true");evidence(row)};f.append(b)});
  evidence(r.Findings[0]);
  const rows=document.createDocumentFragment();

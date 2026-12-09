@@ -34,15 +34,21 @@ type Finding struct {
 	Title, Reason, Caution string
 	Events                 []Event
 }
+type ChannelCoverage struct {
+	Channel, State string
+	Count          int
+}
 type Report struct {
-	Mode, System string
-	Events       []Event
-	Findings     []Finding
-	Notes        []string
-	Scanned      int
+	Mode, System                 string
+	Events                       []Event
+	Findings                     []Finding
+	Notes                        []string
+	Scanned, FindingTotal, Hosts int
+	Coverage                     []ChannelCoverage
 }
 
 const maxRecords = 12000
+const maxFindings = 100
 const maxBytes = 40 << 20
 
 func blank(v string) string {
@@ -63,9 +69,6 @@ func analyze(events []Event) []Finding {
 	found := []Finding{}
 	byKey := map[string][]Event{}
 	for _, e := range events {
-		if len(found) >= 100 {
-			break
-		}
 		if e.Kind == "auditclear" {
 			found = append(found, Finding{"安全性日誌遭清除", "Windows 記錄到安全性稽核日誌清除。", "可能是核准維護；不能推論其他日誌也被清除。", []Event{e}})
 		}
@@ -131,7 +134,7 @@ func xmlBytes(raw []byte) []byte {
 	}
 	return bytes.TrimPrefix(raw, []byte{239, 187, 191})
 }
-func parseWindows(raw []byte) ([]Event, error) {
+func parseWindows(raw []byte, rawCount *int) ([]Event, error) {
 	d := xml.NewDecoder(bytes.NewReader(xmlBytes(raw)))
 	out := []Event{}
 	for {
@@ -145,6 +148,9 @@ func parseWindows(raw []byte) ([]Event, error) {
 		s, ok := t.(xml.StartElement)
 		if !ok || s.Name.Local != "Event" {
 			continue
+		}
+		if rawCount != nil {
+			*rawCount += 1
 		}
 		var x evt
 		if e = d.DecodeElement(&x, &s); e != nil {
@@ -219,9 +225,11 @@ func collect(ctx context.Context, hours int, forwarded bool) Report {
 	}
 	seen := map[string]bool{}
 	for _, c := range channels {
+		coverage := ChannelCoverage{Channel: c.channel, State: "unread"}
 		if ctx.Err() != nil {
 			report.Notes = append(report.Notes, "採集已達時間上限，以下為部分結果。")
-			break
+			report.Coverage = append(report.Coverage, coverage)
+			continue
 		}
 		q := fmt.Sprintf("/q:*[System[%s and TimeCreated[timediff(@SystemTime) <= %d]]]", c.filter, hours*3600000)
 		cmd := exec.CommandContext(ctx, winExe("wevtutil.exe"), "qe", c.channel, "/f:xml", "/uni:true", "/e:Events", "/rd:true", "/c:"+fmt.Sprint(maxRecords), q)
@@ -229,17 +237,23 @@ func collect(ctx context.Context, hours int, forwarded bool) Report {
 		var buf bounded
 		cmd.Stdout = &buf
 		if e := cmd.Run(); e != nil {
+			report.Coverage = append(report.Coverage, coverage)
 			report.Notes = append(report.Notes, c.channel+" 無法讀取：可能未啟用、權限不足或資料量超限。")
 			continue
 		}
-		es, e := parseWindows(buf.Bytes())
+		rawCount := 0
+		es, e := parseWindows(buf.Bytes(), &rawCount)
 		if e != nil {
+			report.Coverage = append(report.Coverage, coverage)
 			report.Notes = append(report.Notes, c.channel+" 解析失敗，未納入；請確認事件通道。")
 			continue
 		}
-		if len(es) >= maxRecords {
+		coverage.State, coverage.Count = "read", len(es)
+		if rawCount >= maxRecords {
+			coverage.State = "partial"
 			report.Notes = append(report.Notes, c.channel+" 已達筆數上限；縮短區間可查更多細節。")
 		}
+		report.Coverage = append(report.Coverage, coverage)
 		for _, e := range es {
 			key := e.Host + "|" + e.Channel + "|" + e.Record + "|" + e.At.Format(time.RFC3339Nano)
 			if !seen[key] {
@@ -248,14 +262,28 @@ func collect(ctx context.Context, hours int, forwarded bool) Report {
 			}
 		}
 	}
-	report.Scanned = len(report.Events)
-	report.Findings = analyze(report.Events)
+	summarize(&report)
 	sort.SliceStable(report.Events, func(i, j int) bool { return report.Events[i].At.After(report.Events[j].At) })
 	if len(report.Events) > 1000 {
 		report.Notes = append(report.Notes, "總覽只顯示最近 1,000 筆；規則已分析本次擷取的全部紀錄。")
 		report.Events = report.Events[:1000]
 	}
 	return report
+}
+func summarize(report *Report) {
+	report.Scanned = len(report.Events)
+	hosts := make(map[string]struct{})
+	for _, e := range report.Events {
+		if e.Host != "" {
+			hosts[e.Host] = struct{}{}
+		}
+	}
+	report.Hosts = len(hosts)
+	report.Findings = analyze(report.Events)
+	report.FindingTotal = len(report.Findings)
+	if report.FindingTotal > maxFindings {
+		report.Findings = report.Findings[:maxFindings]
+	}
 }
 func demo() Report {
 	t := time.Date(2026, 1, 12, 0, 0, 0, 0, time.UTC)
@@ -270,8 +298,9 @@ func demo() Report {
 	}
 	ev = append(ev, Event{t.Add(6 * time.Minute), "FS-DEMO-01", "Security", "871", "192.0.2.52", "demo.worker", "share", 5145},
 		Event{t.Add(13 * time.Minute), "FS-DEMO-01", "Security", "880", "", "", "auditclear", 1102})
-	f := analyze(ev)
-	return Report{"demo", runtime.GOOS, ev, f, []string{"這是合成示例，不是這台電腦的日誌。"}, len(ev)}
+	r := Report{Mode: "demo", System: runtime.GOOS, Events: ev, Notes: []string{"這是合成示例，不是這台電腦的日誌。"}}
+	summarize(&r)
+	return r
 }
 func openBrowser(url string) {
 	var c *exec.Cmd
