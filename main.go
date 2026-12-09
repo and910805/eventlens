@@ -380,6 +380,7 @@ func main() {
 	var active, closing atomic.Bool
 	var latestCase atomic.Pointer[caseSummary]
 	var server *http.Server
+	shutdownDone := make(chan struct{})
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host != addr || !strings.HasPrefix(r.URL.Path, prefix) {
 			http.NotFound(w, r)
@@ -430,8 +431,14 @@ func main() {
 				return
 			}
 			if path == "api/close" {
+				w.WriteHeader(http.StatusNoContent)
 				if !closing.Swap(true) {
-					go server.Shutdown(context.Background())
+					go func() {
+						defer close(shutdownDone)
+						ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+						defer cancel()
+						_ = server.Shutdown(ctx)
+					}()
 				}
 				return
 			}
@@ -485,5 +492,8 @@ func main() {
 	} else {
 		openBrowser(url)
 	}
-	server.Serve(l)
+	_ = server.Serve(l)
+	if closing.Load() {
+		<-shutdownDone
+	}
 }
