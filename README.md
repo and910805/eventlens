@@ -2,7 +2,7 @@
 
 **A local Windows event-log investigation tool.** EventLens runs analysis on your device and opens a browser interface on localhost. It is free and open source under the [MIT license](LICENSE). No account or API key is required, and this preview does not send logs off the device.
 
-[繁體中文](README.zh-TW.md) · [Download the Windows x64 preview](https://github.com/and910805/eventlens/releases/tag/v0.2.1-preview)
+[繁體中文](README.zh-TW.md) · [Download the Windows x64 preview](https://github.com/and910805/eventlens/releases/tag/v0.3.0-preview)
 
 ![EventLens on Windows showing a synthetic sign-in finding, its source-to-host diagram, and five supporting events](docs/screenshots/eventlens-windows-demo.png)
 
@@ -19,6 +19,8 @@
 - Selected events from Windows Security and System, plus Sysmon if it is already enabled. EventLens can also read events already delivered to a local Windows Event Forwarding collector; it does not configure forwarding.
 - Two leads to investigate: repeated failed sign-ins followed by a successful sign-in for the same host, source IP, and account; and a Windows Security log clear event.
 - The timestamp, host, channel, and record ID for each piece of evidence, plus a small source-to-host diagram for the selected finding. The diagram shows observed relationships, not a full network map.
+
+- The **Observed Topology** view shows relationships recorded in sign-in, share-check, and Sysmon network events. Select an edge to see supporting records. It is not a network inventory.
 
 Security log access depends on your account permissions. EventLens does not elevate privileges automatically. If a channel is unavailable, the interface reports it. No findings means no matches in the data that was read, not that the host is safe. See the [investigation guide (Traditional Chinese)](docs/analysis.md) for interpretation examples.
 

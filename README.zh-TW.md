@@ -17,6 +17,8 @@
 
 **Sysmon 設定：** 工具內有啟用說明和 Windows 設定入口；不會自動更改系統。完成啟用及初始化後，只記錄後續發生的事件。
 
+- **觀察到的拓樸**分開呈現登入、共用存取檢查、Sysmon 網路連線，可點線回查佐證，不會掃描網路或補猜連線。
+
 ## 目前未提供
 
 macOS 與 Linux 原生採集、跨系統部署、正式的多主機採集管理、AI/MCP 和報告匯出仍待做。程式不需要網路、訂閱或金鑰；這版也不會將日誌送出本機。Security 通道可能需要已授權的帳號，Sysmon 通道必須原本就已啟用。介面會列出讀不到的通道，結果只涵蓋成功讀取的資料；程式不自動提升權限。分析前請遵守組織的紀錄存取規範。
@@ -27,7 +29,7 @@ macOS 與 Linux 原生採集、跨系統部署、正式的多主機採集管理�
 
 ## 下載與一起改
 
-- [下載 Windows x64 預覽版](https://github.com/and910805/eventlens/releases/tag/v0.2.1-preview)：解開 ZIP 後雙擊 EventLens.exe。Release 裡也有 ZIP 的 SHA-256 可核對。
+- [下載 Windows x64 預覽版](https://github.com/and910805/eventlens/releases/tag/v0.3.0-preview)：解開 ZIP 後雙擊 EventLens.exe。Release 裡也有 ZIP 的 SHA-256 可核對。
 - [判讀指南與開發順序](docs/analysis.md)：用哪些事件做判斷、哪些情況不能下結論。
 - [回報問題](https://github.com/and910805/eventlens/issues/new/choose) 或依 [貢獻指南](CONTRIBUTING.md) 送 Pull Request。不收集原始日誌，也不設付費功能。
 
