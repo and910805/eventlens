@@ -4,6 +4,10 @@
 
 [繁體中文](README.zh-TW.md) · [Download the Windows x64 preview](https://github.com/and910805/eventlens/releases/tag/v0.1.0-preview)
 
+![EventLens on Windows showing a synthetic sign-in finding, its source-to-host diagram, and five supporting events](docs/screenshots/eventlens-windows-demo.png)
+
+*Captured from the released Windows x64 app. The screenshot uses the built-in synthetic example.*
+
 ## Quick start
 
 1. Download `EventLens-Windows-x64.zip` from the release page. You can verify the ZIP against the published `SHA256SUMS.txt`.

@@ -4,6 +4,10 @@
 
 免費開源、在本機分析。Windows 使用者開啟 EventLens，選時間後按「開始分析」，不用開事件檢視器、下載日誌或手打 PowerShell。程式會開啟本機 GUI，不是在網路上代管的網站。
 
+![EventLens 實際介面：登入異常、來源主機關係和五筆佐證事件](docs/screenshots/eventlens-windows-demo.png)
+
+*使用 Windows x64 發行版實拍，畫面是內建合成示例，不含真實日誌。*
+
 ## 這個預覽可以做什麼？
 
 - 讀 Windows Security、System 及已啟用的 Sysmon 的選定事件，也可讀既有 WEF 收集機上的轉送事件。
