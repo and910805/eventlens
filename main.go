@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -44,6 +45,7 @@ type Report struct {
 	Findings                     []Finding
 	Notes                        []string
 	Scanned, FindingTotal, Hosts int
+	EventCounts                  map[string]int
 	Coverage                     []ChannelCoverage
 }
 
@@ -193,15 +195,42 @@ func parseWindows(raw []byte, rawCount *int) ([]Event, error) {
 	}
 }
 
-type bounded struct{ bytes.Buffer }
+type bounded struct {
+	bytes.Buffer
+	exceeded bool
+}
 
 func (b *bounded) Write(p []byte) (int, error) {
 	if b.Len()+len(p) > maxBytes {
+		b.exceeded = true
 		return 0, fmt.Errorf("output cap")
 	}
 	return b.Buffer.Write(p)
 }
 
+func channelFailure(ctx context.Context, capped bool, err error) string {
+	if capped {
+		return "資料量超出本次讀取上限，請縮短分析時間。"
+	}
+	if ctx.Err() != nil {
+		return "讀取逾時，請縮短分析時間。"
+	}
+	var exit *exec.ExitError
+	if errors.As(err, &exit) {
+		return channelExitMessage(exit.ExitCode())
+	}
+	return channelExitMessage(-1)
+}
+func channelExitMessage(code int) string {
+	switch code {
+	case 5:
+		return "權限不足，請用具備讀取權限的帳號。"
+	case 15007:
+		return "這台電腦沒有此事件通道。"
+	default:
+		return "Windows 沒有成功讀取此通道。"
+	}
+}
 func winExe(name string) string {
 	root := os.Getenv("SystemRoot")
 	if root == "" {
@@ -238,7 +267,7 @@ func collect(ctx context.Context, hours int, forwarded bool) Report {
 		cmd.Stdout = &buf
 		if e := cmd.Run(); e != nil {
 			report.Coverage = append(report.Coverage, coverage)
-			report.Notes = append(report.Notes, c.channel+" 無法讀取：可能未啟用、權限不足或資料量超限。")
+			report.Notes = append(report.Notes, c.channel+" 無法讀取："+channelFailure(ctx, buf.exceeded, e))
 			continue
 		}
 		rawCount := 0
@@ -273,7 +302,9 @@ func collect(ctx context.Context, hours int, forwarded bool) Report {
 func summarize(report *Report) {
 	report.Scanned = len(report.Events)
 	hosts := make(map[string]struct{})
+	report.EventCounts = make(map[string]int)
 	for _, e := range report.Events {
+		report.EventCounts[e.Kind]++
 		if e.Host != "" {
 			hosts[e.Host] = struct{}{}
 		}

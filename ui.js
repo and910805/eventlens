@@ -28,9 +28,27 @@ function render(r){
  if(r.FindingTotal>r.Findings.length)f.append(mk("p","共 "+r.FindingTotal+" 組，只顯示最近 "+r.Findings.length+" 組。"));
  r.Findings.forEach((row,i)=>{const b=mk("button",row.Title,"finding");b.type="button";b.append(mk("small",row.Events.length+" 筆對照紀錄"));b.setAttribute("aria-pressed",String(i===0));b.onclick=()=>{for(const n of f.querySelectorAll("button"))n.setAttribute("aria-pressed","false");b.setAttribute("aria-pressed","true");evidence(row)};f.append(b)});
  evidence(r.Findings[0]);
- const rows=document.createDocumentFragment();
- for(const e of r.Events){const tr=mk("tr");for(const v of [utc(e),e.Host,e.Code,e.Source,e.Account,e.Record])tr.append(mk("td",String(v||"—")));rows.append(tr)}
- by("records").replaceChildren(rows);
+ renderEventOverview(r);
+}
+function renderEventOverview(r){
+ const select=by("kind-filter");
+ const counts=r.EventCounts||{};
+ select.replaceChildren(mk("option","全部類型："+r.Scanned+" 筆"));
+ select.firstElementChild.value="";
+ for(const [key,label] of Object.entries(kinds)){
+  const choice=mk("option",label+"："+(counts[key]||0)+" 筆");choice.value=key;select.append(choice);
+ }
+ function filter(){
+  const key=select.value;
+  const matching=key?r.Events.filter(e=>e.Kind===key):r.Events;
+  const total=key?(counts[key]||0):r.Scanned;
+  by("filter-count").textContent="本次讀到 "+total+" 筆，表格顯示 "+matching.length+" 筆。"+(total>matching.length?"縮短分析時間以查看較早紀錄。":"");
+  const rows=document.createDocumentFragment();
+  for(const e of matching){const tr=mk("tr");for(const v of [utc(e),e.Host,e.Code,e.Source,e.Account,e.Record])tr.append(mk("td",String(v||"—")));rows.append(tr)}
+  by("records").replaceChildren(rows);
+ }
+ select.onchange=filter;
+ filter();
 }
 async function load(mode){
  const buttons=[by("scan"),by("demo")];buttons.forEach(b=>b.disabled=true);by("status").textContent="正在地端讀取與分析…";

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -47,10 +48,18 @@ func TestFindingCapKeepsNewest(t *testing.T) {
 		r.Events = append(r.Events, Event{At: at.Add(time.Duration(i) * time.Minute), Host: "demo", Kind: "auditclear"})
 	}
 	summarize(&r)
-	if r.Scanned != 151 || r.FindingTotal != 151 || r.Hosts != 1 || len(r.Findings) != 100 {
+	if r.Scanned != 151 || r.FindingTotal != 151 || r.Hosts != 1 || r.EventCounts["auditclear"] != 151 || len(r.Findings) != 100 {
 		t.Fatal("unexpected report counts")
 	}
 	if !r.Findings[0].Events[0].At.Equal(at.Add(150*time.Minute)) || !r.Findings[99].Events[0].At.Equal(at.Add(51*time.Minute)) {
 		t.Fatal("newest alerts not retained")
+	}
+}
+
+func TestChannelExitMessages(t *testing.T) {
+	for code, want := range map[int]string{5: "權限不足", 15007: "沒有此事件通道", 1: "沒有成功讀取"} {
+		if got := channelExitMessage(code); !strings.Contains(got, want) {
+			t.Fatalf("code %d: %s", code, got)
+		}
 	}
 }
