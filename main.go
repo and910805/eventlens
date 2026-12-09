@@ -230,6 +230,8 @@ func channelExitMessage(code int) string {
 	switch code {
 	case 5:
 		return "權限不足，請用具備讀取權限的帳號。"
+	case 4201:
+		return "Windows 目前無法開啟此事件日誌（4201）。即使服務正在執行，這個通道仍可能無法查詢。"
 	case 15007:
 		return "這台電腦沒有此事件通道。"
 	default:
@@ -377,7 +379,8 @@ func main() {
 	}
 	prefix := "/" + hex.EncodeToString(token) + "/"
 	addr := l.Addr().String()
-	var active, closing, sysmonStarting atomic.Bool
+	var active, closing atomic.Bool
+	sysmon := newSysmonSetup()
 	var latestCase atomic.Pointer[caseSummary]
 	var server *http.Server
 	shutdownDone := make(chan struct{})
@@ -391,6 +394,22 @@ func main() {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 		path := strings.TrimPrefix(r.URL.Path, prefix)
+		if path == "api/sysmon-status" && r.Method == "GET" {
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(sysmon.snapshot())
+			return
+		}
+		if path == "api/sysmon-check" && r.Method == "GET" {
+			ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
+			defer cancel()
+			readback := checkSysmon(ctx)
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(struct {
+				sysmonCheck
+				Message string
+			}{readback, readback.describe()})
+			return
+		}
 		if path == "api/demo" && r.Method == "GET" {
 			w.Header().Set("Content-Type", "application/json")
 			result := demo()
@@ -405,16 +424,19 @@ func main() {
 				return
 			}
 			if path == "api/sysmon-initialize" {
-				if !sysmonStarting.CompareAndSwap(false, true) {
-					http.Error(w, "已開啟一次初始化終端機；請先看終端機結果。", http.StatusConflict)
+				var input struct{ Confirm bool }
+				if decodeStrict(http.MaxBytesReader(w, r.Body, 128), &input) != nil || !input.Confirm {
+					http.Error(w, "請先確認要初始化 Sysmon。", http.StatusBadRequest)
 					return
 				}
-				if err := startSysmonInitialization(); err != nil {
-					sysmonStarting.Store(false)
-					http.Error(w, err.Error(), http.StatusConflict)
-					return
+				job, started := sysmon.start()
+				w.Header().Set("Content-Type", "application/json")
+				if started {
+					w.WriteHeader(http.StatusAccepted)
+				} else {
+					w.WriteHeader(http.StatusConflict)
 				}
-				w.WriteHeader(http.StatusNoContent)
+				json.NewEncoder(w).Encode(job)
 				return
 			}
 			if path == "api/sysmon-settings" {

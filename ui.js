@@ -51,15 +51,56 @@ function renderEventOverview(r){
  select.onchange=filter;
  filter();
 }
-let caseReady=false;
-let exporting=false;
+let caseReady=false, exporting=false, analysisLoading=false, scanToastTimer, lastLocalScan="";
+const scanLabel=by("scan").textContent;
+function scanFeedback(state,label,showToast){
+ const feedback=by("scan-feedback"),toast=by("scan-toast");
+ feedback.dataset.state=state;feedback.textContent=label;
+ if(!showToast)return;
+ clearTimeout(scanToastTimer);toast.hidden=false;toast.dataset.state=state;toast.textContent=label;
+ scanToastTimer=setTimeout(()=>{toast.hidden=true;toast.textContent="";},8500);
+}
+function localScanOutcome(r,stamp){
+ const coverage=r.Coverage||[];
+ if(!coverage.some(c=>c.State==="read"||c.State==="partial"))return {state:"error",text:"這次未能讀取任何事件通道。可查看下方說明後重試。"};
+ const partial=coverage.some(c=>c.State!=="read");
+ const count=Number(r.Scanned)||0, hits=Number(r.FindingTotal)||0;
+ if(partial) return {state:"partial",text:stamp+" 部分完成：讀到 "+count+" 筆，仍有通道不完整。"};
+ if(count===0) return {state:"empty",text:stamp+" 分析完成：選定區間沒有符合條件的事件。"};
+ return {state:"success",text:stamp+" 分析完成：讀到 "+count+" 筆，"+(hits?"命中 "+hits+" 項規則。":"未命中目前規則。")};
+}
 async function load(mode){
- const buttons=[by("scan"),by("demo")];buttons.forEach(b=>b.disabled=true);
- caseReady=false;by("export").disabled=true;by("export-status").textContent="";by("status").textContent="正在地端讀取與分析…";
- try{const body=JSON.stringify({hours:Number(by("range").value),forwarded:by("forwarded").checked});
-  const res=await fetch(mode==="demo"?"api/demo":"api/scan",mode==="demo"?{}:{method:"POST",headers:{"Content-Type":"application/json"},body});
-  if(!res.ok)throw Error("無法完成，請重試。");render(await res.json());caseReady=true;
- }catch{by("status").textContent="未能完成本次分析；請確認工具仍開啟，再重試。"}finally{buttons.forEach(b=>b.disabled=false);by("export").disabled=!caseReady||exporting}
+ if(analysisLoading)return;
+ analysisLoading=true;
+ const scan=by("scan"),demo=by("demo"),isLocal=mode==="scan";
+ scan.disabled=true;demo.disabled=true;
+ caseReady=false;by("export").disabled=true;by("export-status").textContent="";
+ if(isLocal){
+  scan.textContent="正在分析…";scan.setAttribute("aria-busy","true");
+  scanFeedback("busy","正在讀取及分析本機事件，請稍候…",false);
+ }
+ by("status").textContent=isLocal?"正在地端讀取與分析…":"正在開啟合成示例…";
+ let serverBusy=false;
+ try{
+  const body=JSON.stringify({hours:Number(by("range").value),forwarded:by("forwarded").checked});
+  const res=await fetch(isLocal?"api/scan":"api/demo",isLocal?{method:"POST",headers:{"Content-Type":"application/json"},body}:{});
+  if(!res.ok){serverBusy=res.status===409;throw Error("Scan request failed");}
+  const report=await res.json();render(report);caseReady=true;
+  if(isLocal){
+   const stamp=new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+   const outcome=localScanOutcome(report,stamp);
+   if(outcome.state!=="error")lastLocalScan=stamp;
+   scanFeedback(outcome.state,outcome.text,true);
+  }else{
+   scanFeedback("idle",lastLocalScan?"目前顯示合成示例；上次本機分析："+lastLocalScan+"。":"目前顯示合成示例，尚未讀取本機紀錄。",false);
+  }
+ }catch{
+  by("status").textContent="未能完成本次分析；請確認工具仍開啟，再重試。";
+  if(isLocal)scanFeedback("error",serverBusy?"已有另一個本機分析正在進行，請稍候再試。":"這次分析未完成。畫面可能仍是先前的結果，請重試。",true);
+ }finally{
+  analysisLoading=false;scan.disabled=false;demo.disabled=false;scan.textContent=scanLabel;scan.removeAttribute("aria-busy");
+  by("export").disabled=!caseReady||exporting;
+ }
 }
 by("scan").onclick=()=>load("scan");by("demo").onclick=()=>load("demo");
 by("export").onclick=async()=>{
@@ -74,14 +115,45 @@ by("export").onclick=async()=>{
  }catch{by("export-status").textContent="無法下載摘要；請重跑分析或載入示範後重試。";}
  finally{exporting=false;by("export").disabled=!caseReady;}
 };
-by("sysmon-guide").onclick=()=>{by("sysmon-status").textContent="";by("sysmon-dialog").showModal()};
+let sysmonPollTimer, sysmonPollRunning=false, sysmonRequesting=false, sysmonRequested=0, sysmonAnnounced=0;
+function updateSysmon(job){
+ const status=by("sysmon-status"),button=by("sysmon-init");
+ if(job.message)status.textContent=job.message;
+ button.disabled=Boolean(job.active)||sysmonRequesting;
+ if(job.state==="success"&&job.id===sysmonRequested&&job.id!==sysmonAnnounced){
+  sysmonAnnounced=job.id;
+  // Let the inline status paint before opening the browser’s one-time completion dialog.
+  setTimeout(()=>window.alert(job.message),0);
+ }
+ clearTimeout(sysmonPollTimer);
+ if(job.active&&job.state!=="uncertain")sysmonPollTimer=setTimeout(pollSysmon,1000);
+}
+async function pollSysmon(){
+ if(sysmonPollRunning)return;
+ sysmonPollRunning=true;
+ try{const res=await fetch("api/sysmon-status");if(!res.ok)throw Error("Status failed");updateSysmon(await res.json());}
+ catch{by("sysmon-status").textContent="無法取得初始化狀態，請確認 EventLens 仍在執行，再打開 Sysmon 設定查看。";}
+ finally{sysmonPollRunning=false;}
+}
+by("sysmon-guide").onclick=()=>{by("sysmon-dialog").showModal();pollSysmon()};
 by("sysmon-cancel").onclick=()=>by("sysmon-dialog").close();
 by("sysmon-init").onclick=async()=>{
  const status=by("sysmon-status"),button=by("sysmon-init");
- if(!window.confirm("這會嘗試初始化內建 Sysmon，開始記錄之後的活動。若 Windows 要求管理員確認，請在該視窗自行決定。要繼續嗎？"))return;
- button.disabled=true;
- try{const res=await fetch("api/sysmon-initialize",{method:"POST"});if(!res.ok){status.textContent=(await res.text()).trim();return}status.textContent="終端機已啟動。請確認它顯示安裝結果；這裡還沒有驗證 Sysmon 服務已啟用。"}
- catch{status.textContent="無法開啟初始化終端機，請確認工具仍在執行。"}finally{button.disabled=false}
+ if(sysmonRequesting||!window.confirm("這會嘗試初始化內建 Sysmon，開始記錄之後的活動。Windows 的管理員或授權提示須由你自行決定。要繼續嗎？"))return;
+ sysmonRequesting=true;button.disabled=true;
+ try{
+  const res=await fetch("api/sysmon-initialize",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({confirm:true})});
+  if(res.status!==202&&res.status!==409){status.textContent=(await res.text()).trim();button.disabled=false;return;}
+  const job=await res.json();if(res.status===202)sysmonRequested=job.id;
+  sysmonRequesting=false;updateSysmon(job);
+ }catch{status.textContent="未能確認 Windows 是否已收到要求。先重新讀取狀態，不會自動重試初始化。";pollSysmon();}
+ finally{sysmonRequesting=false;}
+};
+by("sysmon-check").onclick=async()=>{
+ const status=by("sysmon-status"),button=by("sysmon-check");button.disabled=true;
+ try{const res=await fetch("api/sysmon-check");if(!res.ok)throw Error("Check failed");const checked=await res.json();status.textContent=checked.Message;}
+ catch{status.textContent="無法檢查目前 Sysmon 狀態。";}
+ finally{button.disabled=false;}
 };
 by("sysmon-open").onclick=async()=>{
  const status=by("sysmon-status"),button=by("sysmon-open");button.disabled=true;

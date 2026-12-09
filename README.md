@@ -49,3 +49,9 @@ On macOS or Linux, `go build .` builds a UI preview without native log collectio
 - Report vulnerabilities in EventLens itself through [private vulnerability reporting](https://github.com/and910805/eventlens/security/advisories/new).
 
 See [Optional AI review with EventLens MCP](docs/ai-review.md) for the separate read-only MCP source preview; it is not included in the v0.1.0-preview release.
+
+### Sysmon completion
+
+Initialize only after confirming you want future Sysmon telemetry, then handle Windows elevation or license prompts yourself. EventLens launches the fixed built-in System32 Sysmon executable; the installer owns its console, and the console normally closes when the process ends. The browser shows completion only after the installer exits successfully and a read-only check sees the service running and its Operational channel queryable. A queryable channel may contain no matching events yet. **Check current status** reports service and channel separately without installing or changing anything. After a prolonged wait, EventLens leaves the original request running rather than forcing it closed or opening a second console.
+
+When you start a scan, the button shows that it is busy. Completion appears next to it and in a brief nonblocking toast; missing channels, no matching events, and errors are distinguished.
