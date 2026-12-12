@@ -15,3 +15,5 @@
 .scan-toast[data-state="success"]{border-color:#54c5aa}
 .scan-toast[data-state="partial"],.scan-toast[data-state="empty"]{border-color:#dfb94e}
 .scan-toast[data-state="error"]{border-color:#f28c98}
+
+.rules-panel form {display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:1rem 0}.rules-panel input[type=file]{max-width:100%}.rules-panel details{margin:.75rem 0}.rules-panel [hidden]{display:none}

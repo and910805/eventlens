@@ -55,3 +55,13 @@ See [Optional AI review with EventLens MCP](docs/ai-review.md) for the separate 
 Initialize only after confirming you want future Sysmon telemetry, then handle Windows elevation or license prompts yourself. EventLens launches the fixed built-in System32 Sysmon executable; the installer owns its console, and the console normally closes when the process ends. The browser shows completion only after the installer exits successfully and a read-only check sees the service running and its Operational channel queryable. A queryable channel may contain no matching events yet. **Check current status** reports service and channel separately without installing or changing anything. After a prolonged wait, EventLens leaves the original request running rather than forcing it closed or opening a second console.
 
 When you start a scan, the button shows that it is busy. Completion appears next to it and in a brief nonblocking toast; missing channels, no matching events, and errors are distinguished.
+
+## Optional Hayabusa EVTX analysis (Windows x64)
+
+Existing **Analyze** still reads supported local Windows channels. **Advanced rule scan** takes up to 32 EVTX files (512 MB total), including mixed-channel exports, and runs locally with no uploads. Results show severity and evidence identifiers (host, channel, Event ID and Record ID where available); matches are investigation leads, not proof of compromise. Analysis is time-bounded. The first 400 hits are displayed, and filtering applies to those displayed hits.
+
+1. Get the official [Hayabusa v4.5.2 Windows x64 standard package](https://github.com/Yamato-Security/hayabusa/releases/tag/v4.5.2).
+2. Extract the entire package into a folder named `hayabusa` next to `EventLens.exe`. Keep the executable, `config` and `rules` together. EventLens checks the executable SHA-256 before running it and does not fetch or update the engine or rules. Use the official rules and configs; the executable check does not verify their contents.
+3. In EventLens, select EVTX files and click the scan button. Uploaded form data goes only to the EventLens loopback process; it creates temporary working copies and removes them on normal cleanup. The results do not flow into AI exports.
+
+Hayabusa (RPL-1.5) and its detection rules (DRL-1.1) are separate, user-supplied components, not included in EventLens.

@@ -418,9 +418,18 @@ func main() {
 			json.NewEncoder(w).Encode(result)
 			return
 		}
-		if (path == "api/scan" || path == "api/close" || path == "api/export" || path == "api/sysmon-settings" || path == "api/sysmon-initialize") && r.Method == "POST" {
+		if (path == "api/rules" || path == "api/scan" || path == "api/close" || path == "api/export" || path == "api/sysmon-settings" || path == "api/sysmon-initialize") && r.Method == "POST" {
 			if r.Header.Get("Origin") != "http://"+addr {
 				http.Error(w, "Origin rejected", 403)
+				return
+			}
+			if path == "api/rules" {
+				if !active.CompareAndSwap(false, true) {
+					http.Error(w, "已有分析正在進行。", http.StatusConflict)
+					return
+				}
+				defer active.Store(false)
+				runHayabusa(w, r)
 				return
 			}
 			if path == "api/sysmon-initialize" {
@@ -520,7 +529,7 @@ func main() {
 		w.Header().Set("Content-Type", typ)
 		w.Write(b)
 	})
-	server = &http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 40 * time.Second, IdleTimeout: 30 * time.Second}
+	server = &http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 3 * time.Minute, IdleTimeout: 30 * time.Second}
 	url := "http://" + addr + prefix
 	if len(os.Args) == 2 && os.Args[1] == "--no-browser" {
 		fmt.Println(url)

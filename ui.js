@@ -162,3 +162,56 @@ by("sysmon-open").onclick=async()=>{
 };
 by("close").onclick=async()=>{try{await fetch("api/close",{method:"POST"})}catch{}document.querySelector("main").textContent="EventLens 已結束。可以關閉這個分頁。"};
 load("demo");
+// Selected EVTX files only; the server is the private loopback EventLens process.
+const ruleForm=by("rule-form");
+if(ruleForm){
+ const results=by("rule-result"), rows=by("rule-rows"), level=by("rule-filter"), detail=by("rule-evidence"), status=by("rule-status"), button=by("rule-scan");
+ let hits=[];
+ const displayLevel=s=>({emer:"緊急",emergency:"緊急",crit:"重大",critical:"重大",high:"高",med:"中",medium:"中",low:"低",info:"資訊",informational:"資訊"}[String(s).toLowerCase()]||s||"未標示");
+ const value=s=>s||"—";
+ function showHit(hit){
+  detail.replaceChildren(mk("strong",hit.Rule),mk("p","來源檔："+value(hit.File)+"　主機："+value(hit.Host)+"　頻道："+value(hit.Channel)),
+    mk("p","Event ID："+value(hit.EventID)+"　Record ID："+value(hit.RecordID)+"　時間："+value(hit.Time)),
+    mk("p","規則 ID："+value(hit.RuleID)),mk("p","MITRE ATT&CK："+value(hit.MITRE?.join("、"))));
+ }
+ function showRows(){
+  detail.replaceChildren();
+  const items=hits.filter(h=>!level.value||displayLevel(h.Level)===level.value);
+  const frag=document.createDocumentFragment();
+  for(const hit of items){
+   const tr=mk("tr"), action=mk("button",hit.Rule,"quiet");
+   action.type="button";action.onclick=()=>showHit(hit);
+   for(const value of [hit.Time,displayLevel(hit.Level),hit.Host])tr.append(mk("td",value||"—"));
+   const rule=mk("td");rule.append(action);tr.append(rule,mk("td",value(hit.Channel)));
+   frag.append(tr);
+  }
+  rows.replaceChildren(frag);
+ }
+ level.onchange=showRows;
+ ruleForm.onsubmit=async event=>{
+  event.preventDefault();
+  if(button.disabled)return;
+  hits=[];results.hidden=true;rows.replaceChildren();detail.replaceChildren();
+  const files=Array.from(by("rule-files").files);
+  if(!files.length||files.length>32||files.reduce((n,f)=>n+f.size,0)>512*1024*1024){
+   status.textContent="請選 1 到 32 個 EVTX 檔，合計不得超過 512 MB。";return;
+  }
+  const body=new FormData();
+  for(const f of files)body.append("files",f);
+  button.disabled=true;button.setAttribute("aria-busy","true");status.textContent="正在本機執行規則掃描…";
+  try{
+   const res=await fetch("api/rules",{method:"POST",body});
+   if(!res.ok){status.textContent=(await res.text()).trim()||"規則掃描未完成。";return}
+   const report=await res.json();
+   hits=report.Hits;
+   status.textContent=report.Engine+"：選取 "+report.Files+" 個檔，"+report.Total+" 筆規則命中。"+
+    (report.Warning?" "+report.Warning:report.Total?"":" 沒有命中不代表沒有異常。")+
+    (hits.length<report.Total?" 僅顯示前 "+hits.length+" 筆，等級篩選只適用於顯示的結果。":"");
+   level.replaceChildren(mk("option","全部等級"));
+   level.firstElementChild.value="";
+   for(const label of new Set(hits.map(h=>displayLevel(h.Level)))){const option=mk("option",label);option.value=label;level.append(option)}
+   showRows();results.hidden=!hits.length;
+  }catch{status.textContent="無法取得掃描結果，請確認 EventLens 仍開啟後重試。"}
+  finally{button.disabled=false;button.removeAttribute("aria-busy")}
+ };
+}
