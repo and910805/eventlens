@@ -41,10 +41,10 @@ macOS 與 Linux 原生採集、跨系統部署、正式的多主機採集管理�
 
 按「開始分析」後，按鈕立即顯示忙碌；完成結果會留在按鈕下方，也會短暫顯示不阻擋操作的提示。通道不完整、沒有符合條件的事件以及執行失敗會分開提示。
 
-## 選用 Hayabusa 規則掃描（Windows x64）
+## 進階規則掃描（Windows x64）
 
 原本的「開始分析」照常讀取支援的本機頻道。「進階規則掃描」可選最多 32 個 EVTX，合計 512 MB，支援混合頻道檔案。結果可按等級篩選，點一下就能看到主機、頻道、Event ID 和 Record ID（原始資料有提供時）。命中只是調查線索。畫面最多顯示前 400 筆，篩選只套用到這些顯示中的結果。
 
 下載 [Hayabusa 4.5.2 Windows x64 一般版](https://github.com/Yamato-Security/hayabusa/releases/tag/v4.5.2)，完整解壓到 EventLens.exe 旁的 `hayabusa` 資料夾。不要搬散執行檔、config 和 rules。EventLens 啟動掃描前驗證執行檔，不會自動下載或更新，也不會把 EVTX 或規則命中上傳、放進 AI 摘要。
 
-Hayabusa（RPL-1.5）及其規則（DRL-1.1）是使用者另行取得的元件，EventLens 不隨附。
+「掃描詳情」會列出偵測引擎 [Hayabusa](https://github.com/Yamato-Security/hayabusa) 和版本。Hayabusa（RPL-1.5）及其規則（DRL-1.1）是獨立元件，不包含在 EventLens 正式發行檔內。

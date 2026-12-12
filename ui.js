@@ -166,7 +166,7 @@ load("demo");
 const ruleForm=by("rule-form");
 if(ruleForm){
  const results=by("rule-result"), rows=by("rule-rows"), level=by("rule-filter"), detail=by("rule-evidence"), status=by("rule-status"), button=by("rule-scan");
- let hits=[];
+ const scanDetails=by("rule-scan-details"), engine=by("rule-engine"); let hits=[];
  const displayLevel=s=>({emer:"緊急",emergency:"緊急",crit:"重大",critical:"重大",high:"高",med:"中",medium:"中",low:"低",info:"資訊",informational:"資訊"}[String(s).toLowerCase()]||s||"未標示");
  const value=s=>s||"—";
  function showHit(hit){
@@ -191,7 +191,7 @@ if(ruleForm){
  ruleForm.onsubmit=async event=>{
   event.preventDefault();
   if(button.disabled)return;
-  hits=[];results.hidden=true;rows.replaceChildren();detail.replaceChildren();
+  hits=[];results.hidden=true;scanDetails.hidden=true;scanDetails.open=false;engine.textContent="";rows.replaceChildren();detail.replaceChildren();
   const files=Array.from(by("rule-files").files);
   if(!files.length||files.length>32||files.reduce((n,f)=>n+f.size,0)>512*1024*1024){
    status.textContent="請選 1 到 32 個 EVTX 檔，合計不得超過 512 MB。";return;
@@ -204,7 +204,7 @@ if(ruleForm){
    if(!res.ok){status.textContent=(await res.text()).trim()||"規則掃描未完成。";return}
    const report=await res.json();
    hits=report.Hits;
-   status.textContent=report.Engine+"：選取 "+report.Files+" 個檔，"+report.Total+" 筆規則命中。"+
+   engine.textContent="偵測引擎："+report.Engine;scanDetails.hidden=false; status.textContent="已掃描 "+report.Files+" 個檔，"+report.Total+" 筆規則命中。"+
     (report.Warning?" "+report.Warning:report.Total?"":" 沒有命中不代表沒有異常。")+
     (hits.length<report.Total?" 僅顯示前 "+hits.length+" 筆，等級篩選只適用於顯示的結果。":"");
    level.replaceChildren(mk("option","全部等級"));
