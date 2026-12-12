@@ -4,6 +4,8 @@
 
 [繁體中文](README.zh-TW.md) · [Download the Windows x64 preview](https://github.com/and910805/eventlens/releases/tag/v0.3.1-preview)
 
+**Hayabusa integration (Windows x64):** The current source integrates [Hayabusa](https://github.com/Yamato-Security/hayabusa) as an optional local detection engine for EVTX rule scanning, including mixed-channel exports. See [advanced rule scanning](#advanced-rule-scanning-windows-x64) for setup. The existing v0.3.1 preview download predates this integration.
+
 ![EventLens on Windows showing a synthetic sign-in finding, its source-to-host diagram, and five supporting events](docs/screenshots/eventlens-windows-demo.png)
 
 *Captured from the released Windows x64 app. The screenshot uses the built-in synthetic example.*

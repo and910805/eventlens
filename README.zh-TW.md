@@ -4,6 +4,8 @@
 
 免費開源、在本機分析。Windows 使用者開啟 EventLens，選時間後按「開始分析」，不用開事件檢視器、下載日誌或手打 PowerShell。程式會開啟本機 GUI，不是在網路上代管的網站。
 
+**整合 Hayabusa（Windows x64）：** 目前原始碼可選用 [Hayabusa](https://github.com/Yamato-Security/hayabusa) 在本機掃描 EVTX 規則，支援混合頻道匯出檔。安裝方式見下方「進階規則掃描」；既有 v0.3.1 預覽下載不包含這項整合。
+
 ![EventLens 實際介面：登入異常、來源主機關係和五筆佐證事件](docs/screenshots/eventlens-windows-demo.png)
 
 *使用 Windows x64 發行版實拍，畫面是內建合成示例，不含真實日誌。*
