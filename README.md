@@ -1,8 +1,8 @@
 <h1 align="center">EventLens</h1>
 
 <p align="center">
-  <strong>A local Windows event-log investigation tool.</strong><br>
-  Go from a suspicious sign-in to the exact records behind it, on your own device.
+  <strong>Investigate Windows sign-ins on your own computer.</strong><br>
+  Open the built-in example, select a finding and trace it back to the host, timestamps and record IDs.
 </p>
 
 <p align="center">
@@ -25,11 +25,16 @@
 </p>
 
 <p align="center">
+  <sub>The v0.3.1 preview has a Traditional Chinese interface and includes an optional <a href="docs/ai-review.md">read-only MCP companion</a>.<br>
+  Hayabusa integration requires a <a href="#preview-download-and-current-source">newer source build</a> and a separate Hayabusa installation.</sub>
+</p>
+
+<p align="center">
   <a href="docs/screenshots/eventlens-windows-demo.png"><img src="docs/screenshots/eventlens-windows-demo.png" width="960" alt="EventLens on Windows showing a synthetic sign-in finding, its source-to-host diagram, and five supporting events"></a>
 </p>
 
 <p align="center">
-  <em>Windows x64 screenshot using the built-in synthetic example, not real logs. It illustrates the interface; newer features may not be visible.</em>
+  <em>The built-in example shows five synthetic events behind a single finding. Newer features may look different.</em>
 </p>
 
 ## Why EventLens
@@ -63,6 +68,7 @@ This repository is ahead of the downloadable preview.
 | | v0.3.1 preview download | Current source |
 | --- | :---: | :---: |
 | Synthetic example, local channel analysis, evidence view | Yes | Yes |
+| Optional [read-only MCP companion](docs/ai-review.md) | Yes | Yes |
 | Optional [Hayabusa](https://github.com/Yamato-Security/hayabusa) EVTX rule scanning | **Not included** | Yes, Windows x64 |
 
 > [!IMPORTANT]

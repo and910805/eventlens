@@ -1,8 +1,8 @@
 <h1 align="center">EventLens｜Windows 日誌鑑識工作台</h1>
 
 <p align="center">
-  <strong>在自己的電腦上，從可疑登入一路查到背後的原始紀錄。</strong><br>
-  免費開源、在本機分析。
+  <strong>在自己的電腦上調查 Windows 登入事件。</strong><br>
+  打開內建範例，選一則登入線索，再對照主機、事件時間與原始紀錄編號。
 </p>
 
 <p align="center">
@@ -25,11 +25,16 @@
 </p>
 
 <p align="center">
+  <sub>v0.3.1 預覽版採用繁體中文介面，附有選用的<a href="docs/ai-review.md">唯讀 MCP 工具</a>。<br>
+  若要使用 Hayabusa 整合，請從<a href="#預覽下載與目前原始碼的差別">較新的原始碼</a>建置，並另行安裝 Hayabusa。</sub>
+</p>
+
+<p align="center">
   <a href="docs/screenshots/eventlens-windows-demo.png"><img src="docs/screenshots/eventlens-windows-demo.png" width="960" alt="EventLens 實際介面：登入異常、來源主機關係和五筆佐證事件"></a>
 </p>
 
 <p align="center">
-  <em>Windows x64 實機截圖，畫面為內建合成示例，不含真實日誌；新版功能可能未顯示於此圖。</em>
+  <em>內建範例用五筆模擬事件說明同一則登入線索，不含真實日誌。新版介面可能與圖中略有不同。</em>
 </p>
 
 ## 為什麼做 EventLens
@@ -63,6 +68,7 @@ EventLens 會讀取你所選時間內的特定事件，把相關紀錄整理成�
 | | v0.3.1 預覽下載 | 目前原始碼 |
 | --- | :---: | :---: |
 | 合成示例、本機通道分析、證據檢視 | 有 | 有 |
+| 選用的[唯讀 MCP 工具](docs/ai-review.md) | 有 | 有 |
 | 選配的 [Hayabusa](https://github.com/Yamato-Security/hayabusa) EVTX 規則掃描 | **不包含** | 有，限 Windows x64 |
 
 > [!IMPORTANT]
