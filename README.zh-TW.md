@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/project-mark.svg" width="72" height="72" alt="EventLens 標誌">
+</p>
+
 <!-- header:start -->
 <h1 align="center">EventLens</h1>
 <!-- header:end -->
