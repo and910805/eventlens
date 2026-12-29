@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>繁體中文</strong>
+  <strong>繁體中文</strong> · <a href="README.md">English</a>
 </p>
 
 <p align="center">
@@ -22,15 +22,17 @@
 </p>
 
 <p align="center">
-  <a href="docs/screenshots/eventlens-windows-demo.png"><img src="docs/screenshots/eventlens-windows-demo.png" width="960" alt="EventLens 的內建範例：192.0.2.52 對主機 WS-DEMO-02 登入失敗四次後成功，下方列出五筆原始紀錄"></a>
+  <a href="https://github.com/and910805/eventlens/releases/tag/v0.3.1-preview"><strong>下載預覽版</strong></a> ·
+  <a href="#快速開始">快速開始</a> ·
+  <a href="#使用限制">使用限制</a>
 </p>
 
 <p align="center">
-  <em>畫面是內建範例，不是真實日誌。介面只有繁體中文。</em>
+  <a href="docs/screenshots/eventlens-windows-demo.png"><img src="docs/screenshots/eventlens-windows-demo.png" width="880" alt="EventLens 的內建範例：192.0.2.52 對主機 WS-DEMO-02 登入失敗四次後成功，下方列出五筆原始紀錄"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/and910805/eventlens/releases/tag/v0.3.1-preview"><strong>下載 Windows x64 預覽版</strong></a>
+  <sub>畫面是內建範例，不是真實日誌。介面只有繁體中文。</sub>
 </p>
 
 ## 快速開始
@@ -109,7 +111,7 @@ EventLens 可以呼叫另一個偵測引擎 [Hayabusa](https://github.com/Yamato
 3. 在 EventLens 選檔案，按「掃描 EVTX」。
 
 <details>
-<summary>掃描上限與資料處理</summary>
+<summary><strong>掃描上限與資料處理</strong></summary>
 
 - 一次最多 32 個檔案，合計 512 MB，最長掃描兩分鐘。
 - 畫面顯示前 400 筆命中，附等級、主機、通道、Event ID 和紀錄編號（原始資料有提供時）。等級篩選只套用到這 400 筆。
@@ -125,7 +127,7 @@ EventLens 可以呼叫另一個偵測引擎 [Hayabusa](https://github.com/Yamato
 **Sysmon。**「Sysmon 設定」可以開啟 Windows 功能，也能在你確認後初始化 Windows 內建的 Sysmon，不會動到既有的 Sysmon 服務。如果 Windows 功能裡沒有 Sysmon，請先確認 Windows 的版本和更新。Sysmon 只記錄設定完成之後的活動。EventLens 只讀其中的網路連線事件，這一項要[在 Sysmon 設定檔裡另外啟用](https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/how-to-enable-sysmon)。
 
 <details>
-<summary>Sysmon 初始化時會發生什麼事（目前原始碼）</summary>
+<summary><strong>Sysmon 初始化時會發生什麼事（目前原始碼）</strong></summary>
 
 - EventLens 會開一個專用的系統管理員視窗，執行 System32 裡的 `Sysmon.exe -i`。Windows 的權限和授權提示由你自己決定。
 - 安裝程式成功結束、服務正在執行，而且 Sysmon 日誌可以讀取，才會顯示完成。這時日誌裡可能還沒有事件。

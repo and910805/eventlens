@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-TW.md">繁體中文</a>
+  <a href="README.zh-TW.md">繁體中文</a> · <strong>English</strong>
 </p>
 
 <p align="center">
@@ -22,15 +22,17 @@
 </p>
 
 <p align="center">
-  <a href="docs/screenshots/eventlens-windows-demo.png"><img src="docs/screenshots/eventlens-windows-demo.png" width="960" alt="EventLens showing its built-in example: four failed sign-ins and one success from 192.0.2.52 to host WS-DEMO-02, with the five source records listed"></a>
+  <a href="https://github.com/and910805/eventlens/releases/tag/v0.3.1-preview"><strong>Download preview</strong></a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#limitations">Limits</a>
 </p>
 
 <p align="center">
-  <em>The built-in example, not real logs. The interface is in Traditional Chinese only.</em>
+  <a href="docs/screenshots/eventlens-windows-demo.png"><img src="docs/screenshots/eventlens-windows-demo.png" width="880" alt="EventLens showing its built-in example: four failed sign-ins and one success from 192.0.2.52 to host WS-DEMO-02, with the five source records listed"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/and910805/eventlens/releases/tag/v0.3.1-preview"><strong>Download the Windows x64 preview</strong></a>
+  <sub>The built-in example, not real logs. The interface is in Traditional Chinese only.</sub>
 </p>
 
 ## Quick start
@@ -109,7 +111,7 @@ EventLens can run [Hayabusa](https://github.com/Yamato-Security/hayabusa), a sep
 3. In EventLens, pick the files and click **掃描 EVTX** (Scan EVTX).
 
 <details>
-<summary>Limits and data handling</summary>
+<summary><strong>Limits and data handling</strong></summary>
 
 - One scan takes up to 32 files, 512 MB in total, and stops after two minutes.
 - The page shows the first 400 hits with severity, host, channel, event ID and record ID where available. The severity filter covers only those hits.
@@ -125,7 +127,7 @@ EventLens can run [Hayabusa](https://github.com/Yamato-Security/hayabusa), a sep
 **Sysmon.** **Sysmon 設定** opens Windows Features and, after you confirm, can initialize the Sysmon built into Windows. If Windows Features does not list Sysmon, check your Windows version and updates. An existing Sysmon service is left alone. Sysmon records only what happens after setup, and network connections, the only Sysmon event EventLens reads, must be [enabled in its configuration](https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/how-to-enable-sysmon).
 
 <details>
-<summary>What happens during Sysmon initialization (current source)</summary>
+<summary><strong>What happens during Sysmon initialization (current source)</strong></summary>
 
 - EventLens starts `Sysmon.exe -i` from System32 in its own administrator window. You answer the Windows elevation and license prompts yourself.
 - It reports success only if the installer succeeded, the service is running and the Sysmon log can be read. That log may still be empty.
